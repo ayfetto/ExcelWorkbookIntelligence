@@ -1,0 +1,6 @@
+mandatory_columns:
+  - EXTERNAL_CODE
+  - DIST_MSISDN
+  - ID_NO
+  - USER_CODE
+  - REFERENCE_ID

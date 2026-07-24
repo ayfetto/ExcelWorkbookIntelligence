@@ -1,0 +1,40 @@
+# config/rules.yaml
+# ----------------------------------------
+# Liste des regles executees par le RuleEngine.
+#
+# - name     : doit correspondre a une cle de RULE_REGISTRY
+#              (rules/registry.py). Une regle citee ici mais absente
+#              du registre fait echouer le chargement (faute de
+#              frappe protegee).
+# - enabled  : false pour desactiver une regle sans supprimer sa ligne.
+# - severity : optionnel. Surcharge la severite par defaut de la
+#              regle (Critical, High, Medium, Low, Info). Absent =
+#              on garde la severite definie dans le code Python.
+
+rules:
+  - name: ExternalCode_Multiple_MSISDN
+    enabled: true
+
+  - name: MSISDN_Multiple_ExternalCode
+    enabled: true
+
+  - name: IDNO_Multiple_MSISDN
+    enabled: true
+
+  - name: USER_CODE_Multiple_MSISDN
+    enabled: true
+
+  - name: REFERENCE_ID_Multiple_MSISDN
+    enabled: true
+
+  - name: Exact_Duplicate_Rows
+    enabled: true
+
+  - name: USER_CODE_Duplicate
+    enabled: true
+
+  - name: REFERENCE_ID_Duplicate
+    enabled: true
+
+  - name: Missing_Values
+    enabled: true
