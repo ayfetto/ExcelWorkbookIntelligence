@@ -32,6 +32,7 @@ data/temp/
 *.temp
 *.cache
 temp.xlsx
+src/workbook_intelligence/explain/Audit_Report.xlsx
 
 .DS_Store
 Thumbs.db
