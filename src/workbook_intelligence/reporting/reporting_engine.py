@@ -52,6 +52,7 @@ class ReportingEngine:
             Immutable Report object.
         """
         findings = finding_repository.list()
+        findings = self._filter_reportable_findings(findings)
         explanations = explanation_repository.list()
         assessments = assessment_repository.list()
         decisions = decision_repository.list()
@@ -88,6 +89,16 @@ class ReportingEngine:
         )
 
         return report
+
+    @staticmethod
+    def _filter_reportable_findings(findings: List) -> List:
+        """Exclude findings explicitly marked as non-reportable."""
+        filtered_findings = []
+        for finding in findings:
+            metadata = getattr(finding, "metadata", {}) or {}
+            if metadata.get("include_in_report", True):
+                filtered_findings.append(finding)
+        return filtered_findings
 
     def _generate_executive_summary(self, assessments: List, decisions: List, findings: List) -> str:
         """Generate executive summary from top-level metrics."""

@@ -34,16 +34,16 @@ class ExternalCodeMultipleMSISDN(Rule):
         "Un meme EXTERNAL_CODE est associe a plusieurs MSISDN distincts."
     )
     version: ClassVar[str] = "1.0"
-    required_columns: ClassVar[List[str]] = ["EXTERNAL_CODE", "MSISDN"]
+    required_columns: ClassVar[List[str]] = ["EXTERNAL_CODE", "DIST_MSISDN"]
 
     def _analyze(self, df: pl.DataFrame) -> pl.DataFrame:
         valid_rows = df.filter(
-            (pl.col("EXTERNAL_CODE") != "") & (pl.col("MSISDN") != "")
+            (pl.col("EXTERNAL_CODE") != "") & (pl.col("DIST_MSISDN") != "")
         )
 
         anomalous_codes = (
             valid_rows.group_by("EXTERNAL_CODE")
-            .agg(pl.col("MSISDN").n_unique().alias("_distinct_msisdn_count"))
+            .agg(pl.col("DIST_MSISDN").n_unique().alias("_distinct_msisdn_count"))
             .filter(pl.col("_distinct_msisdn_count") > 1)
             .select("EXTERNAL_CODE")
         )
@@ -72,23 +72,23 @@ class MSISDNMultipleExternalCode(Rule):
         "Un meme MSISDN est associe a plusieurs EXTERNAL_CODE distincts."
     )
     version: ClassVar[str] = "1.0"
-    required_columns: ClassVar[List[str]] = ["EXTERNAL_CODE", "MSISDN"]
+    required_columns: ClassVar[List[str]] = ["EXTERNAL_CODE", "DIST_MSISDN"]
 
     def _analyze(self, df: pl.DataFrame) -> pl.DataFrame:
         valid_rows = df.filter(
-            (pl.col("EXTERNAL_CODE") != "") & (pl.col("MSISDN") != "")
+            (pl.col("EXTERNAL_CODE") != "") & (pl.col("DIST_MSISDN") != "")
         )
 
         anomalous_msisdn = (
-            valid_rows.group_by("MSISDN")
+            valid_rows.group_by("DIST_MSISDN")
             .agg(pl.col("EXTERNAL_CODE").n_unique().alias("_distinct_code_count"))
             .filter(pl.col("_distinct_code_count") > 1)
-            .select("MSISDN")
+            .select("DIST_MSISDN")
         )
 
         return valid_rows.join(
-            anomalous_msisdn, on="MSISDN", how="inner"
-        ).sort("MSISDN")
+            anomalous_msisdn, on="DIST_MSISDN", how="inner"
+        ).sort("DIST_MSISDN")
 
 
 class IDNOMultipleMSISDN(Rule):
@@ -105,16 +105,16 @@ class IDNOMultipleMSISDN(Rule):
         "Un meme ID_NO est associe a plusieurs MSISDN distincts."
     )
     version: ClassVar[str] = "1.0"
-    required_columns: ClassVar[List[str]] = ["ID_NO", "MSISDN"]
+    required_columns: ClassVar[List[str]] = ["ID_NO", "DIST_MSISDN"]
 
     def _analyze(self, df: pl.DataFrame) -> pl.DataFrame:
         valid_rows = df.filter(
-            (pl.col("ID_NO") != "") & (pl.col("MSISDN") != "")
+            (pl.col("ID_NO") != "") & (pl.col("DIST_MSISDN") != "")
         )
 
         anomalous_ids = (
             valid_rows.group_by("ID_NO")
-            .agg(pl.col("MSISDN").n_unique().alias("_distinct_msisdn_count"))
+            .agg(pl.col("DIST_MSISDN").n_unique().alias("_distinct_msisdn_count"))
             .filter(pl.col("_distinct_msisdn_count") > 1)
             .select("ID_NO")
         )
@@ -139,16 +139,16 @@ class USERCODEMultipleMSISDN(Rule):
         "Un meme USER_CODE est associe a plusieurs MSISDN distincts."
     )
     version: ClassVar[str] = "1.0"
-    required_columns: ClassVar[List[str]] = ["USER_CODE", "MSISDN"]
+    required_columns: ClassVar[List[str]] = ["USER_CODE", "DIST_MSISDN"]
 
     def _analyze(self, df: pl.DataFrame) -> pl.DataFrame:
         valid_rows = df.filter(
-            (pl.col("USER_CODE") != "") & (pl.col("MSISDN") != "")
+            (pl.col("USER_CODE") != "") & (pl.col("DIST_MSISDN") != "")
         )
 
         anomalous_codes = (
             valid_rows.group_by("USER_CODE")
-            .agg(pl.col("MSISDN").n_unique().alias("_distinct_msisdn_count"))
+            .agg(pl.col("DIST_MSISDN").n_unique().alias("_distinct_msisdn_count"))
             .filter(pl.col("_distinct_msisdn_count") > 1)
             .select("USER_CODE")
         )
@@ -173,16 +173,16 @@ class REFERENCEIDMultipleMSISDN(Rule):
         "Un meme REFERENCE_ID est associe a plusieurs MSISDN distincts."
     )
     version: ClassVar[str] = "1.0"
-    required_columns: ClassVar[List[str]] = ["REFERENCE_ID", "MSISDN"]
+    required_columns: ClassVar[List[str]] = ["REFERENCE_ID", "DIST_MSISDN"]
 
     def _analyze(self, df: pl.DataFrame) -> pl.DataFrame:
         valid_rows = df.filter(
-            (pl.col("REFERENCE_ID") != "") & (pl.col("MSISDN") != "")
+            (pl.col("REFERENCE_ID") != "") & (pl.col("DIST_MSISDN") != "")
         )
 
         anomalous_refs = (
             valid_rows.group_by("REFERENCE_ID")
-            .agg(pl.col("MSISDN").n_unique().alias("_distinct_msisdn_count"))
+            .agg(pl.col("DIST_MSISDN").n_unique().alias("_distinct_msisdn_count"))
             .filter(pl.col("_distinct_msisdn_count") > 1)
             .select("REFERENCE_ID")
         )

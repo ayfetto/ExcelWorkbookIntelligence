@@ -17,7 +17,7 @@ Ne depend jamais du contenu ni des colonnes ajoutees par les regles
 couplage implicite avec le comportement interne des regles.
 """
 
-from typing import List
+from typing import Any
 
 import polars as pl
 
@@ -69,12 +69,12 @@ class ValidRecordsBuilder:
 
     def _collect_anomalous_ids(
         self, report: RuleEngineReport, row_id_column: str
-    ) -> List:
+    ) -> list[Any]:
         """
         Rassemble l'ensemble des identifiants de ligne apparaissant
         dans au moins un RuleResult, tous confondus.
         """
-        anomalous_ids = set()
+        anomalous_ids: set[Any] = set()
 
         for result in report.results:
             if row_id_column in result.dataframe.columns:
@@ -86,7 +86,7 @@ class ValidRecordsBuilder:
 
     def _business_columns(
         self, df: pl.DataFrame, row_id_column: str
-    ) -> List[str]:
+    ) -> list[str]:
         """
         Colonnes metier du DataFrame : toutes sauf les colonnes
         techniques (prefixees "_"), dont row_id_column.
@@ -96,7 +96,7 @@ class ValidRecordsBuilder:
     # -----------------------------------------
 
     def _non_empty_mask(
-        self, df: pl.DataFrame, business_columns: List[str]
+        self, df: pl.DataFrame, business_columns: list[str]
     ) -> pl.Expr:
         """
         Masque excluant les lignes entierement vides (padding de fin

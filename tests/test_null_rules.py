@@ -40,6 +40,7 @@ def test_detects_missing_values_with_correct_columns_list():
         result.dataframe["_missing_columns"].to_list()[0]
         == "EXTERNAL_CODE, DIST_MSISDN, ID_NO"
     )
+    assert result.include_in_report is False
 
 
 def test_no_anomaly_when_all_critical_columns_present():

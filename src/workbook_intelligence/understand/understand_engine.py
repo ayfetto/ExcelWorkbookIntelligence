@@ -123,8 +123,6 @@ class UnderstandEngine:
         Returns structure with primary keys, business identifiers, technical identifiers,
         unique columns, high cardinality columns, and identifier scores.
         """
-        import re
-
         high_cardinality_threshold = 0.7
 
         result = {"sheets": {}}

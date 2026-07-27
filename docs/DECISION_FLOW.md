@@ -258,6 +258,24 @@ C'est ce découplage qui transforme un outil d'audit Excel en une véritable pla
 
 ---
 
+# 7. Intelligence de constat et restitution
+
+Les résultats de validation peuvent être exposés comme des `Finding` immuables. Un constat porte une priorité, une confiance, un impact métier, une recommandation et les références nécessaires à sa traçabilité. Cette représentation enrichit un résultat de règle déjà établi; elle ne relance ni la règle ni un calcul de détection.
+
+La corrélation regroupe uniquement des constats compatibles sur la base de clés, tags ou liens explicitement présents dans leurs métadonnées. Elle ne crée pas de nouvelle anomalie. L'évaluation exécutive agrège ensuite les constats fournis afin de présenter un score, un statut, des priorités, des risques et des actions.
+
+```text
+RuleResult -> Finding -> CorrelationEngine -> ExecutiveAssessment -> Reporting
+```
+
+La restitution demeure un consommateur: elle affiche les findings et une éventuelle `ExecutiveAssessment` fournis par l'appelant, sans recalculer de score ou de corrélation.
+
+# 8. Cadre de règles et catalogue
+
+`RuleMetadata` rend la gouvernance des règles explicite: identifiant, version, catégorie, sévérité, description, recommandation, tags, propriétaire et statut d'activation. Le registre reste la source des règles actives; `RuleCatalog` en fournit une lecture triée, filtrable et exportable.
+
+Le catalogue est descriptif et read-only. Il ne modifie pas les algorithmes de règle, l'ordre d'exécution ou les données. De même, l'indicateur de visibilité de rapport ne désactive pas une règle: une règle peut être exécutée tout en restant absente de l'export.
+
 # 7. Principes de conception
 
 | Principe | Ce qu'il signifie ici |

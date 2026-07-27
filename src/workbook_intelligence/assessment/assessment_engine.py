@@ -5,6 +5,8 @@ Engine for orchestrating assessment execution.
 Excel Workbook Intelligence Platform
 """
 
+import logging
+
 from workbook_intelligence.assessment.assessment_context import AssessmentContext
 from workbook_intelligence.assessment.assessment_registry import AssessmentRegistry
 from workbook_intelligence.assessment.assessments.compliance_assessment import (
@@ -22,6 +24,9 @@ from workbook_intelligence.assessment.assessments.workbook_health_assessment imp
 from workbook_intelligence.analyze.finding_repository import FindingRepository
 from workbook_intelligence.core.assessments.assessment_repository import AssessmentRepository
 from workbook_intelligence.core.explanations.explanation_repository import ExplanationRepository
+
+
+logger = logging.getLogger(__name__)
 
 
 class AssessmentEngine:
@@ -65,6 +70,7 @@ class AssessmentEngine:
 
         for assessment in self._registry.get_assessments():
             assessment.assess(context)
+            logger.info("Assessment completed for %s", assessment.__class__.__name__)
 
         return assessment_repository
 

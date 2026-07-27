@@ -18,10 +18,6 @@ from workbook_intelligence.core.findings import (
     FindingSeverity,
     FindingSource,
 )
-from workbook_intelligence.core.knowledge.workbook_knowledge_model import (
-    WorkbookKnowledgeModel,
-)
-from workbook_intelligence.core.utils.rule_result import RuleResult
 
 
 class IdentifierAnalyzer(BaseAnalyzer):

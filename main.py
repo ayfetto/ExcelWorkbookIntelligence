@@ -1,7 +1,9 @@
+import logging
 import os
 import sys
-import streamlit as st
 import time
+
+import streamlit as st
 
 # Ensure source-layout package imports work when running from the repository root.
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
@@ -16,8 +18,12 @@ from workbook_intelligence.core.utils.rule_engine_report import RuleEngineReport
 from workbook_intelligence.core.knowledge.workbook_knowledge_model import WorkbookKnowledgeModel
 from workbook_intelligence.core.knowledge.workbook_loader import WorkbookLoader
 from workbook_intelligence.core.knowledge.workbook_engine import WorkbookEngine
+from workbook_intelligence.core.utils.logger import configure_logging
 from workbook_intelligence.core.utils.temp_file_manager import TempFileManager
 from workbook_intelligence.understand.understand_engine import UnderstandEngine
+
+configure_logging()
+logger = logging.getLogger(__name__)
 
 st.set_page_config(
     page_title="Excel Anomaly Detector",
@@ -52,6 +58,9 @@ if "workbook_profile" not in st.session_state:
 if "workbook_knowledge_model" not in st.session_state:
     st.session_state.workbook_knowledge_model = None
 
+if "rule_visibility_map" not in st.session_state:
+    st.session_state.rule_visibility_map = None
+
 temp_manager: TempFileManager = st.session_state.temp_manager
 
 uploaded_file = st.file_uploader(
@@ -65,6 +74,7 @@ if uploaded_file:
     # gere l'ecriture/suppression sur disque. main.py ne manipule
     # jamais directement de chemin de fichier temporaire.
     temp_path, is_new_file = temp_manager.register_upload(uploaded_file)
+    logger.info("Workbook upload registered: %s", uploaded_file.name)
 
     if is_new_file:
 
@@ -74,12 +84,14 @@ if uploaded_file:
             st.session_state.loader.close()
 
         st.session_state.loader = ExcelLoader(str(temp_path))
+        logger.info("Workbook loader initialized: %s", uploaded_file.name)
 
         # Nouveau fichier : le rapport d'analyse precedent ne
         # correspond plus a rien de valide.
         st.session_state.last_report = None
         st.session_state.last_report_rows = None
         st.session_state.report_path = None
+        st.session_state.rule_visibility_map = None
 
     loader = st.session_state.loader
 
@@ -96,6 +108,7 @@ if uploaded_file:
 
         workbook_profiler = WorkbookProfiler(workbook_sheets)
         st.session_state.workbook_profile = workbook_profiler.build_profile()
+        logger.info("Workbook profiling completed: %s", uploaded_file.name)
 
         workbook_engine = WorkbookEngine(workbook_sheets)
         st.session_state.workbook_metadata = workbook_engine.build_metadata()
@@ -109,6 +122,7 @@ if uploaded_file:
         st.session_state.workbook_knowledge_model = UnderstandEngine(
             workbook_knowledge_model
         ).run()
+        logger.info("Workbook understanding completed: %s", uploaded_file.name)
 
     if (
         st.session_state.workbook_knowledge_model is None
@@ -168,7 +182,14 @@ if uploaded_file:
                 data_source = ExcelDataSource(loader)
 
                 print("2. Initialisation RuleEngine")
-                engine = RuleEngine(get_active_rules())
+                active_rules = get_active_rules()
+                engine = RuleEngine(active_rules)
+                logger.info("Rule execution started for %d active rules", len(active_rules))
+                rule_visibility_map = {
+                    rule.name: getattr(rule, "include_in_report", True)
+                    for rule in active_rules
+                }
+                st.session_state.rule_visibility_map = rule_visibility_map
 
                 workbook_results = []
                 workbook_errors = []
@@ -190,12 +211,23 @@ if uploaded_file:
 
                     print(f"Exécution des règles pour la feuille : {sheet_name}")
                     sheet_report = engine.run(indexed_df, sheet_name)
+                    logger.info(
+                        "Rule execution completed for %s: %d results, %d errors",
+                        sheet_name,
+                        len(sheet_report.results),
+                        len(sheet_report.errors),
+                    )
 
                     workbook_results.extend(sheet_report.results)
                     workbook_errors.extend(sheet_report.errors)
                     total_rows_analyzed += df.height
 
                 report = RuleEngineReport(results=workbook_results, errors=workbook_errors)
+                logger.info(
+                    "Workbook rule execution completed: %d results, %d errors",
+                    len(workbook_results),
+                    len(workbook_errors),
+                )
 
                 print(f"RuleEngine terminé : {time.perf_counter() - t0:.2f} s")
 
@@ -235,7 +267,11 @@ if uploaded_file:
                 source_file_name=uploaded_file.name,
                 analyzed_sheet="Workbook",
                 total_rows_analyzed=st.session_state.last_report_rows,
+                workbook_metadata=st.session_state.workbook_metadata,
+                workbook_size_bytes=uploaded_file.size,
+                rule_visibility_map=st.session_state.rule_visibility_map,
             )
+            logger.info("Audit report generated: %s", st.session_state.report_path)
 
         if st.session_state.report_path is not None:
             with open(st.session_state.report_path, "rb") as f:
@@ -262,5 +298,7 @@ else:
     st.session_state.workbook_metadata = None
     st.session_state.workbook_profile = None
     st.session_state.workbook_knowledge_model = None
+    st.session_state.rule_visibility_map = None
 
     temp_manager.cleanup()
+    logger.info("Temporary workbook resources cleaned up")

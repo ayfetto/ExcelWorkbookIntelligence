@@ -6,7 +6,7 @@ Excel Workbook Intelligence Platform
 """
 
 from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import Optional
 
 from workbook_intelligence.decision.decision_context import DecisionContext
 

@@ -168,6 +168,7 @@ class RuleAnalyzer(BaseAnalyzer):
             "source_sheet": rule_result.source_sheet,
             "rows_count": rule_result.rows_count,
             "duration_ms": rule_result.duration_ms,
+            "include_in_report": rule_result.include_in_report,
         }
         metadata.update(rule_result.metadata or {})
         return metadata
@@ -178,5 +179,6 @@ class RuleAnalyzer(BaseAnalyzer):
             "rule_version": rule_result.rule_version,
             "result_id": str(rule_result.result_id),
             "execution_datetime": rule_result.execution_datetime.isoformat(),
+            "include_in_report": rule_result.include_in_report,
             **(rule_result.metadata or {}),
         }

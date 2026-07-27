@@ -1,0 +1,15 @@
+fastexcel<1,>=0.12
+openpyxl<4,>=3.1
+polars<2,>=1.0
+PyYAML<7,>=6
+streamlit<2,>=1.0
+xlsxwriter<4,>=3.0
+
+[benchmark]
+pandas<4,>=2.0
+
+[export]
+reportlab<5,>=4.0
+
+[test]
+pytest<10,>=8

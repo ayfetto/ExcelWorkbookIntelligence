@@ -27,6 +27,7 @@ from workbook_intelligence.govern.duplicate_rules import (
 )
 from workbook_intelligence.govern.null_rules import MissingValues
 from workbook_intelligence.core.utils.rule_engine import Rule
+from workbook_intelligence.core.utils.rule_metadata import RuleMetadata
 from workbook_intelligence.core.utils.rule_result import Severity
 
 #: Correspondance entre le "name" utilise dans rules.yaml et la
@@ -58,6 +59,28 @@ class RuleConfigError(Exception):
     faire echouer le chargement, pas retomber silencieusement sur un
     comportement par defaut.
     """
+
+
+def get_registered_rule_metadata() -> Dict[str, RuleMetadata]:
+    """Return metadata for every rule known to the registry."""
+    return {
+        rule_name: rule_class().metadata
+        for rule_name, rule_class in RULE_REGISTRY.items()
+    }
+
+
+def get_active_rule_metadata(
+    config_path: Path = DEFAULT_CONFIG_PATH,
+) -> List[RuleMetadata]:
+    """Return metadata for active rules after YAML overrides are applied."""
+    return [rule.metadata for rule in get_active_rules(config_path=config_path)]
+
+
+def get_rule_catalog():
+    """Return a read-only catalog for every rule known to the registry."""
+    from workbook_intelligence.core.utils.rule_catalog import RuleCatalog
+
+    return RuleCatalog(get_registered_rule_metadata().values())
 
 
 def get_active_rules(config_path: Path = DEFAULT_CONFIG_PATH) -> List[Rule]:

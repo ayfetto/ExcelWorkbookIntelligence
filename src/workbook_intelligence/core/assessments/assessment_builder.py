@@ -5,7 +5,7 @@ Fluent builder for Assessment domain objects.
 Excel Workbook Intelligence Platform
 """
 
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import List
 
 from workbook_intelligence.core.assessments.assessment import Assessment

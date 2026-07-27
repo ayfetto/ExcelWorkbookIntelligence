@@ -14,12 +14,14 @@ dans _analyze().
 import time
 import traceback
 from abc import ABC, abstractmethod
-from typing import ClassVar, List
+from dataclasses import replace
+from typing import ClassVar, List, Optional
 
 import polars as pl
 
 from workbook_intelligence.core.utils.rule_engine_report import RuleEngineReport, RuleExecutionError
-from workbook_intelligence.core.utils.rule_result import RuleResult, Severity
+from workbook_intelligence.core.utils.rule_metadata import RuleMetadata
+from workbook_intelligence.core.utils.rule_result import Finding, RuleResult, Severity
 
 
 class MissingColumnsError(Exception):
@@ -69,6 +71,41 @@ class Rule(ABC):
     #: puisse s'executer. Verifiees automatiquement par execute().
     required_columns: ClassVar[List[str]] = []
 
+    #: Indique si le resultat de la regle doit etre inclus dans les
+    #: contenus de rapport exportes. L'execution de la regle reste
+    #: active dans le RuleEngine quel que soit ce parametre.
+    include_in_report: ClassVar[bool] = True
+
+    #: Metadonnees optionnelles specialisees. Lorsqu'elles ne sont
+    #: pas declarees, la propriete metadata fournit une valeur complete
+    #: a partir des attributs historiques de la regle.
+    rule_metadata: ClassVar[Optional[RuleMetadata]] = None
+
+    @property
+    def metadata(self) -> RuleMetadata:
+        """Expose the rule's reusable descriptive metadata."""
+        if self.rule_metadata is not None:
+            return replace(
+                self.rule_metadata,
+                severity=self.severity,
+                enabled=self.rule_metadata.enabled,
+            )
+
+        return RuleMetadata(
+            rule_id=self.name,
+            name=self.name,
+            version=self.version,
+            category="Governance",
+            severity=self.severity,
+            description=self.description,
+            recommendation=(
+                "Review and remediate the identified records, then rerun "
+                "the rule to confirm resolution."
+            ),
+            tags=("governance", self.__class__.__module__.rsplit(".", 1)[-1]),
+            enabled=True,
+        )
+
     # -----------------------------------------
 
     def execute(self, df: pl.DataFrame, source_sheet: str) -> RuleResult:
@@ -108,6 +145,8 @@ class Rule(ABC):
             duration_ms=duration_ms,
             source_sheet=source_sheet,
             rule_version=self.version,
+            include_in_report=self.include_in_report,
+            finding=self._build_finding(anomalies_df),
         )
 
     # -----------------------------------------
@@ -167,6 +206,24 @@ class Rule(ABC):
                 expressions.append(pl.col(col).is_not_null())
 
         return df.filter(pl.any_horizontal(expressions))
+
+    def _build_finding(self, anomalies_df: pl.DataFrame) -> Finding:
+        """
+        Build a generic interpreted finding from current rule execution.
+
+        This method is intentionally metadata-driven and generic so
+        every rule can reuse it without embedding export-specific text.
+        """
+        return Finding(
+            title=self.name,
+            summary=self.description,
+            business_impact="",
+            recommendation="",
+            priority=self.severity.value,
+            confidence=0.0,
+            affected_records=anomalies_df.height,
+            severity=self.severity,
+        )
 
     # -----------------------------------------
 

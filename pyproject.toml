@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "excel-workbook-intelligence"
+version = "1.0.0"
+description = "Excel workbook analysis, rule intelligence, and audit reporting platform."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = [
+    "fastexcel>=0.12,<1",
+    "openpyxl>=3.1,<4",
+    "polars>=1.0,<2",
+    "PyYAML>=6,<7",
+    "streamlit>=1.0,<2",
+    "xlsxwriter>=3.0,<4",
+]
+
+[project.optional-dependencies]
+benchmark = [
+    "pandas>=2.0,<4",
+]
+export = [
+    "reportlab>=4.0,<5",
+]
+test = [
+    "pytest>=8,<10",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["config"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100

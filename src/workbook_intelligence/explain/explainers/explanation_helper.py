@@ -5,7 +5,6 @@ Helper utilities for Explain Engine explainers.
 Excel Anomaly Detector
 """
 
-from datetime import datetime, timezone
 from typing import Dict, Optional
 
 from workbook_intelligence.core.explanations.explanation import Explanation

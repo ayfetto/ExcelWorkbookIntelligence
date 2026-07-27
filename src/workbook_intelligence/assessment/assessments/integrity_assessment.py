@@ -84,7 +84,6 @@ class IntegrityAssessment(BaseAssessment):
 
         critical_count = sum(1 for f in integrity_findings if f.severity == FindingSeverity.CRITICAL)
         high_count = sum(1 for f in integrity_findings if f.severity == FindingSeverity.HIGH)
-        medium_count = sum(1 for f in integrity_findings if f.severity == FindingSeverity.MEDIUM)
 
         identifier_issues = sum(
             1 for f in integrity_findings if f.category == FindingCategory.IDENTIFIER

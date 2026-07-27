@@ -61,6 +61,7 @@ class MissingValues(Rule):
         "colonne identifiante critique."
     )
     version: ClassVar[str] = "1.0"
+    include_in_report: ClassVar[bool] = False
 
     #: Colonnes identifiantes considerees critiques. Chargees depuis
     #: config/mandatory_columns.yaml (migration depuis une liste
